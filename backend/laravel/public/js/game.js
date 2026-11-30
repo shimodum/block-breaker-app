@@ -318,6 +318,9 @@ startButton.addEventListener("click", async function () {
         await audioContext.resume(); // 一時停止している音声処理を再開するメソッド
     }
 
+    //ボールの発射方向をランダムに決める
+    setRandomBallDirection();
+
      // ゲーム開始
     isStarted = true;
     startButton.hidden = true;
@@ -444,12 +447,18 @@ function updateLives() {
     livesElement.textContent = "♥".repeat(lives);
 }
 
+// ボールのランダムな発射方向を決める
+function setRandomBallDirection() {
+    ballDX = Math.random() < 0.5 ? -2 : 2;
+    ballDY = -2;
+}
+
 // ボールとパドルを初期位置に戻す
 function resetBallAndPaddle() {
     ballX = 240;
     ballY = 235;
-    ballDX = 2; // 初期のX方向の速度
-    ballDY = -2; // 初期のY方向の速度
+
+    setRandomBallDirection();
 
     paddleX = 200;
 }
