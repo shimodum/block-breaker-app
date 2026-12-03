@@ -23,7 +23,40 @@ body {
 }
 
 .site-header p {
+    margin: 0;
     font-size: 18px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-actions a {
+    color: #34d399;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.header-actions a:hover {
+    text-decoration: underline;
+}
+
+.logout-button {
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #111827;
+    background-color: #fb7185;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: #f43f5e;
 }
 
 .game-container {
@@ -84,4 +117,8 @@ body {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+}
+
+#startButton:hover {
+    background-color: #10b981;
 }
