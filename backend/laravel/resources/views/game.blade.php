@@ -1,38 +1,12 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Block Breaker</title>
+@section('title', 'Block Breaker')
+
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/game.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <h1>BLOCK BREAKER</h1>
+@endsection
 
-        <div class="header-actions">
-            @auth
-                <p>User: {{ Auth::user()->name }}</p>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button type="submit" class="logout-button">
-                        Logout
-                    </button>
-                </form>
-            @endauth
-
-            @guest
-                <p>User: Guest</p>
-
-                <a href="{{ route('login') }}">Login</a>
-                <a href="{{ route('register') }}">Register</a>
-            @endguest
-        </div>
-    </header>
-
+@section('content')
     <main class="game-container">
         <div class="game-info">
             <p>SCORE: <span id="score">0</span></p>
@@ -53,7 +27,8 @@
             <p>Rキー：リスタート</p>
         </div>
     </main>
+@endsection
 
+@section('scripts')
     <script src="{{ asset('js/game.js') }}"></script>
-</body>
-</html>
+@endsection

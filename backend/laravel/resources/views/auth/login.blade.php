@@ -1,17 +1,12 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Block Breaker</title>
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <h1>BLOCK BREAKER</h1>
-        <p>User: Guest</p>
-    </header>
+@extends('layouts.app')
 
+@section('title', 'Login | Block Breaker')
+
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+@endsection
+
+@section('content')
     <main class="auth-container">
         <div class="auth-card">
             <h2>LOGIN</h2>
@@ -51,5 +46,4 @@
             <a href="{{ url('/game') }}">← Back to Game</a>
         </div>
     </main>
-</body>
-</html>
+@endsection
