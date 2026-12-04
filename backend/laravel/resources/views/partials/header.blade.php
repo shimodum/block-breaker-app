@@ -1,5 +1,7 @@
 <header class="site-header">
-    <h1>BLOCK BREAKER</h1>
+    <h1>
+        <a href="{{ route('home') }}">BLOCK BREAKER</a>
+    </h1>
 
     <div class="header-actions">
         @auth

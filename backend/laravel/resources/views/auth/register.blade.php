@@ -59,7 +59,7 @@
         </div>
 
         <div class="back-link">
-            <a href="{{ url('/game') }}">← Back to Game</a>
+            <a href="{{ route('game') }}">← Back to Game</a>
         </div>
     </main>
 @endsection

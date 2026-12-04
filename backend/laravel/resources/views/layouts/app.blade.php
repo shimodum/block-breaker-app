@@ -17,4 +17,3 @@
     @yield('scripts')
 </body>
 </html>
-

@@ -73,11 +73,10 @@ return [
     |
     */
 
-    // ホーム画面が完成するまではゲーム画面へ遷移させる
-    'home' => '/game',
+    'home' => '/',
 
     'redirects' => [
-        'logout' => '/game',
+        'logout' => '/',
     ],
 
     /*
