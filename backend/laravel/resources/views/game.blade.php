@@ -7,13 +7,20 @@
 @endsection
 
 @section('content')
-    <main class="game-container">
+    <main
+        class="game-container"
+        id="gameContainer"
+        data-authenticated="{{ auth()->check() ? 'true' : 'false' }}"
+        data-score-url="{{ route('scores.store') }}"
+    >
         <div class="game-info">
             <p>SCORE: <span id="score">0</span></p>
             <p>LIFE: <span id="lives">♥♥♥</span></p>
         </div>
 
         <canvas id="gameCanvas" width="480" height="320"></canvas>
+
+        <p id="scoreSaveStatus" class="score-save-status" role="status"></p>
 
         <div class="start-area">
             <button id="startButton" type="button">START</button>

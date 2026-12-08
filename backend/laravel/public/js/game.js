@@ -5,6 +5,12 @@ const startButton = document.getElementById("startButton"); // STARTボタンの
 const ctx = canvas.getContext("2d"); // 2d =2次元（2-dimensional）, 取得した上記Canvasから、2D描画用のコンテキストを取得している。= 2D描画機能を取得 = これにより、canvas上に図形を描画できるようになる。
 
 const scoreElement = document.getElementById("score");
+// スコア保存に必要な情報を取得
+const gameContainer = document.getElementById("gameContainer");
+const isAuthenticated = gameContainer.dataset.authenticated === "true";
+const scoreUrl = gameContainer.dataset.scoreUrl;
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const scoreSaveStatus = document.getElementById("scoreSaveStatus");
 
 
 // ブロックの設定
@@ -56,6 +62,17 @@ let isGameClear = false; // ゲームクリアかどうかの状態を管理す�
 let isPaused = false; // ゲームが一時停止中かどうかの状態を管理するためのフラグ
 let isStarted = false; // まだSTARTボタンが押されていない
 let isDrawing = false; // 描画中かどうかの状態を管理するためのフラグ
+
+// スコア保存の状態
+let playId = null;
+let isScoreSubmitted = false;
+
+// 新しいゲームプレイのスコア保存状態を初期化
+function initializeScoreState() {
+    playId = crypto.randomUUID();
+    isScoreSubmitted = false;
+    scoreSaveStatus.textContent = "";
+}
 
 // 音声を管理するためのオブジェクト
 const audioContext = new AudioContext();
@@ -321,6 +338,9 @@ startButton.addEventListener("click", async function () {
     //ボールの発射方向をランダムに決める
     setRandomBallDirection();
 
+    // スコア保存の状態を初期化
+    initializeScoreState();
+
      // ゲーム開始
     isStarted = true;
     startButton.hidden = true;
@@ -465,6 +485,9 @@ function resetBallAndPaddle() {
 
 // ゲームを最初からやり直す
 function resetGame() {
+    // スコア保存の状態を初期化
+    initializeScoreState();
+
     // スコアをリセット
     score = 0;
     scoreElement.textContent = score;
