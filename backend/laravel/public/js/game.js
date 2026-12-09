@@ -67,11 +67,88 @@ let isDrawing = false; // 描画中かどうかの状態を管理するための
 let playId = null;
 let isScoreSubmitted = false;
 
+// スコア保存メッセージと表示色を設定する
+function setScoreSaveStatus(message, type = "") {
+    scoreSaveStatus.classList.remove("is-success", "is-error");
+
+    if (type === "success") {
+        scoreSaveStatus.classList.add("is-success");
+    } else if (type === "error") {
+        scoreSaveStatus.classList.add("is-error");
+    }
+
+    scoreSaveStatus.textContent = message;
+}
+
 // 新しいゲームプレイのスコア保存状態を初期化
 function initializeScoreState() {
     playId = crypto.randomUUID();
     isScoreSubmitted = false;
-    scoreSaveStatus.textContent = "";
+    setScoreSaveStatus("");
+}
+
+// スコアを保存する
+async function saveScore(result) {
+    // ゲストの場合はスコアを送信しない
+    if (!isAuthenticated) {
+        setScoreSaveStatus("ログインするとスコアを保存できます。");
+        return;
+    }
+
+    // 重複送信やUUID未生成の場合は処理を終了
+    if (isScoreSubmitted || playId === null) {
+        return;
+    }
+
+    // 送信データを準備
+    const payload = {
+        play_id: playId,
+        score: score,
+        result: result
+    };
+
+    // 重複送信を防止
+    isScoreSubmitted = true;
+
+    // 保存状況を表示
+    setScoreSaveStatus("スコアを保存しています...");
+
+    try {
+        // Laravelへスコアを送信
+        const response = await fetch(scoreUrl, {
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": csrfToken
+            },
+            body: JSON.stringify(payload)
+        });
+
+        // HTTPエラーの場合は例外を発生させる
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        // リスタート後は古いゲームの保存結果を表示しないようにする
+        if (payload.play_id !== playId) {
+            return;
+        }
+
+        // 保存成功
+        setScoreSaveStatus("スコアを保存しました。", "success");
+
+    } catch (error) {
+        console.error(error);
+
+        // リスタート後は古いゲームの保存結果を表示しないようにする
+        if (payload.play_id !== playId) {
+            return;
+        }
+
+        // 保存失敗
+        setScoreSaveStatus("スコアの保存に失敗しました。", "error");
+    }
 }
 
 // 音声を管理するためのオブジェクト
@@ -525,6 +602,7 @@ function checkBallMiss() {
             isGameOver = true;
             stopBgm();
             playGameOverSound();
+            saveScore("game_over");
         } else {
             resetBallAndPaddle();
         }
@@ -591,6 +669,7 @@ function checkGameClear() {
         isGameClear = true;
         playGameClearSound();
         stopBgm();
+        saveScore("game_clear");
     }
 }
 

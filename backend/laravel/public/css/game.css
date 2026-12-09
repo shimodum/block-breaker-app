@@ -25,6 +25,25 @@
     border: 2px solid #64748b;
 }
 
+.score-save-status {
+    margin: 12px 0 0;
+    font-size: 14px;
+    text-align: left;
+    color: #cbd5e1;
+}
+
+.score-save-status:empty {
+    display: none;
+}
+
+.score-save-status.is-success {
+    color: #34d399;
+}
+
+.score-save-status.is-error {
+    color: #fb7185;
+}
+
 .game-instructions {
     margin-top: 20px;
     text-align: center;
