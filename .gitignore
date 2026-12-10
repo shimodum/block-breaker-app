@@ -1,2 +1,11 @@
 # Environment variables
 /.env
+/backend/fastapi/.env
+/backend/fastapi/.env.*
+!/backend/fastapi/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

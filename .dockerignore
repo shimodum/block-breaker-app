@@ -1,0 +1,21 @@
+# Environment variables
+**/.env
+**/.env.*
+!**/.env.example
+
+# Git
+.git
+
+# PHP and JavaScript dependencies
+**/vendor
+**/node_modules
+
+# Python
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/.pytest_cache
+
+# Laravel local data
+backend/laravel/storage/logs
+backend/laravel/database/*.sqlite*

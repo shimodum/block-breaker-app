@@ -10,6 +10,17 @@ services:
       - "127.0.0.1:8000:8000"
     command: php artisan serve --host=0.0.0.0 --port=8000
 
+  fastapi:
+    build:
+      context: .
+      dockerfile: docker/python/Dockerfile
+    working_dir: /app
+    volumes:
+      - ./backend/fastapi:/app
+    ports:
+      - "127.0.0.1:8001:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
   mysql:
     image: mysql:8.4
     environment:
