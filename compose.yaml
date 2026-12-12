@@ -15,6 +15,8 @@ services:
       context: .
       dockerfile: docker/python/Dockerfile
     working_dir: /app
+    env_file:
+      - ./backend/fastapi/.env
     volumes:
       - ./backend/fastapi:/app
     ports:
