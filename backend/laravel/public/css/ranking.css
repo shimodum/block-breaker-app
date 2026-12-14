@@ -1,0 +1,170 @@
+.ranking-container {
+    width: 100%;
+    max-width: 700px;
+    margin: 48px auto;
+    padding: 0 16px;
+    text-align: center;
+}
+
+.ranking-title {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+.ranking-subtitle {
+    margin: 0 0 32px;
+    color: #94a3b8;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.ranking-table {
+    width: 100%;
+    margin: 0 auto 32px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #374151;
+    background-color: #111827;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ranking-table th,
+.ranking-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #374151;
+}
+
+.ranking-table th {
+    background-color: #1f2937;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.ranking-table td {
+    padding: 20px 12px;
+    font-size: 18px;
+}
+
+.ranking-table th:first-child,
+.ranking-table td:first-child {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ranking-table th:nth-child(2),
+.ranking-table td:nth-child(2) {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.ranking-table th:last-child,
+.ranking-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ranking-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ranking-table .rank-1 td:first-child,
+.ranking-table .rank-1 td:last-child {
+    color: #facc15;
+    font-weight: bold;
+}
+
+.ranking-table .rank-2 td:first-child,
+.ranking-table .rank-2 td:last-child {
+    color: #cbd5e1;
+    font-weight: bold;
+}
+
+.ranking-table .rank-3 td:first-child,
+.ranking-table .rank-3 td:last-child {
+    color: #fb923c;
+    font-weight: bold;
+}
+
+.ranking-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.ranking-actions .play-button,
+.ranking-actions .home-button {
+    box-sizing: border-box;
+    width: 200px;
+    max-width: 100%;
+    padding: 16px 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.ranking-actions .play-button {
+    background-color: #34d399;
+    color: #0f172a;
+}
+
+.ranking-actions .home-button {
+    background-color: transparent;
+    border-color: #64748b;
+    color: #94a3b8;
+}
+
+.ranking-actions .play-button:hover {
+    background-color: #10b981;
+}
+
+.ranking-actions .home-button:hover {
+    background-color: #1f2937;
+}
+
+.ranking-error,
+.ranking-empty {
+    margin: 0 0 32px;
+    padding: 24px 16px;
+    background-color: #1f2937;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.ranking-error {
+    color: #f87171;
+}
+
+.ranking-empty {
+    color: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+    .ranking-container {
+        margin: 32px auto;
+        padding: 0 12px;
+    }
+
+    .ranking-title {
+        font-size: 26px;
+    }
+
+    .ranking-subtitle {
+        margin-bottom: 24px;
+        font-size: 14px;
+    }
+
+    .ranking-table th {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .ranking-table td {
+        padding: 16px 8px;
+        font-size: 16px;
+    }
+}
