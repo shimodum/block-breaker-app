@@ -11,7 +11,8 @@ const isAuthenticated = gameContainer.dataset.authenticated === "true";
 const scoreUrl = gameContainer.dataset.scoreUrl;
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const scoreSaveStatus = document.getElementById("scoreSaveStatus");
-
+const gameEndActions = document.getElementById("gameEndActions");
+const restartButton = document.getElementById("restartButton");
 
 // ブロックの設定
 const brickRowCount = 5;
@@ -85,6 +86,7 @@ function initializeScoreState() {
     playId = crypto.randomUUID();
     isScoreSubmitted = false;
     setScoreSaveStatus("");
+    gameEndActions.hidden = true; // ゲーム開始時はゲーム終了アクションを非表示にする
 }
 
 // スコアを保存する
@@ -149,6 +151,20 @@ async function saveScore(result) {
         // 保存失敗
         setScoreSaveStatus("スコアの保存に失敗しました。", "error");
     }
+}
+
+// スコア保存処理の完了後にゲーム終了時のボタンを表示する
+async function handleGameEnd(result) {
+    const currentPlayId = playId;
+
+    await saveScore(result);
+
+    // 保存処理中にリスタートされた場合は表示しない
+    if (currentPlayId !== playId) {
+        return;
+    }
+
+    gameEndActions.hidden = false;
 }
 
 // 音声を管理するためのオブジェクト
@@ -425,6 +441,9 @@ startButton.addEventListener("click", async function () {
     startBgm();
 });
 
+// RESTARTボタンをクリックしたとき
+restartButton.addEventListener("click", restartGame);
+
 // キーを押したとき
 document.addEventListener("keydown", function (event) {
     if (event.key === "ArrowRight") {
@@ -434,9 +453,7 @@ document.addEventListener("keydown", function (event) {
         leftPressed = true;
         event.preventDefault();
     } else if (event.key.toLowerCase() === "r" && isStarted) {
-        resetGame();
-        stopBgm(); // stopBgm() を先に実行することで、BGMの繰り返しタイマーが重複することを防ぐ
-        startBgm(); // ゲームリセット後にBGMを再生
+        restartGame();
     } else if (event.code === "Space" && !event.repeat) {
         event.preventDefault(); // デフォルトのスクロール動作を防ぐ
 
@@ -591,6 +608,13 @@ function resetGame() {
     }
 }
 
+// ゲームをリスタートする
+function restartGame() {
+    resetGame();
+    stopBgm();
+    startBgm();
+}
+
 // ボールが画面下へ押したか判定する
 function checkBallMiss() {
     if (ballY - ballRadius > canvas.height) { // ボールが画面下に出た場合（ボールの上端の位置がCanvasの高さを超えた場合に判定する）
@@ -602,7 +626,7 @@ function checkBallMiss() {
             isGameOver = true;
             stopBgm();
             playGameOverSound();
-            saveScore("game_over");
+            handleGameEnd("game_over");
         } else {
             resetBallAndPaddle();
         }
@@ -669,7 +693,7 @@ function checkGameClear() {
         isGameClear = true;
         playGameClearSound();
         stopBgm();
-        saveScore("game_clear");
+        handleGameEnd("game_clear");
     }
 }
 

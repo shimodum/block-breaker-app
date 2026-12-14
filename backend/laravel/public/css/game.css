@@ -80,3 +80,52 @@
 #startButton:hover {
     background-color: #10b981;
 }
+
+.game-end-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.game-end-actions[hidden] {
+    display: none;
+}
+
+.game-end-actions .restart-button,
+.game-end-actions .ranking-button,
+.game-end-actions .home-button {
+    width: 200px;
+    max-width: 100%;
+    padding: 14px 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.game-end-actions .restart-button {
+    background-color: #34d399;
+    color: #0f172a;
+}
+
+.game-end-actions .restart-button:hover {
+    background-color: #10b981;
+}
+
+.game-end-actions .ranking-button,
+.game-end-actions .home-button {
+    background-color: transparent;
+    border-color: #64748b;
+    color: #94a3b8;
+}
+
+.game-end-actions .ranking-button:hover,
+.game-end-actions .home-button:hover {
+    background-color: #1f2937;
+}

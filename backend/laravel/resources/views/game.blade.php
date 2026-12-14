@@ -26,6 +26,20 @@
             <button id="startButton" type="button">START</button>
         </div>
 
+        <div id="gameEndActions" class="game-end-actions" hidden>
+            <button id="restartButton" type="button" class="restart-button">
+                RESTART
+            </button>
+
+            <a href="{{ route('ranking') }}" class="ranking-button">
+                RANKING
+            </a>
+
+            <a href="{{ route('home') }}" class="home-button">
+                BACK TO HOME
+            </a>
+        </div>
+
         <div class="game-instructions">
             <p class="instructions-title">操作方法</p>
 
