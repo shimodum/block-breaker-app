@@ -28,9 +28,9 @@
                 PLAY GAME
             </a>
 
-            <button type="button" class="ranking-button" disabled>
+            <a href="{{ route('ranking') }}" class="ranking-button">
                 RANKING
-            </button>
+            </a>
         </div>
 
         @guest
