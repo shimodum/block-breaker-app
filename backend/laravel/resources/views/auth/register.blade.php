@@ -17,10 +17,12 @@
 
                 <div class="form-group">
                     <label for="name">Name</label>
-                    <input type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name">
+                    <input type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="20">
 
                     @error('name')
                         <p class="form-error">{{ $message }}</p>
+                    @else
+                        <p class="form-hint">20文字以内で入力してください</p>
                     @enderror
                 </div>
 
