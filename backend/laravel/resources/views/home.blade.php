@@ -12,7 +12,12 @@
             <div class="illustration-bricks">
                 @for ($row = 0; $row < 5; $row++)
                     @for ($col = 0; $col < 8; $col++)
-                        <div class="illustration-brick row-{{ $row }}"></div>
+                        <div @class([
+                            'illustration-brick',
+                            'row-' . $row,
+                            'is-broken' => ($row === 3 && $col === 4)
+                                || ($row === 4 && $col >= 3 && $col <= 5),
+                        ])></div>
                     @endfor
                 @endfor
             </div>

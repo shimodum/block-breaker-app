@@ -7,8 +7,10 @@
 }
 
 .home-illustration {
+    position: relative; /* ボールやパドルの配置基準にする */
     width: 100%;
     max-width: 320px;
+    height: 160px;
     margin: 0 auto 32px;
 }
 
@@ -21,6 +23,11 @@
 .illustration-brick {
     height: 14px;
     border-radius: 2px;
+}
+
+/* 破壊されたブロックはスペースを維持して非表示にする */
+.illustration-brick.is-broken {
+    visibility: hidden;
 }
 
 .illustration-brick.row-0 {
@@ -44,24 +51,64 @@
 }
 
 .illustration-ball {
+    position: absolute; /* ボールの位置を絶対的に指定できるようにする */
+    top: 52%;
+    left: 58%;
     width: 12px;
     height: 12px;
-    margin: 24px auto 16px;
     background-color: #ffffff;
     border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* ボールの軌跡 */
+.illustration-ball::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    width: 88px;
+    height: 3px;
+    background: repeating-linear-gradient(to left,
+            transparent 0px,
+            transparent 7px,
+            #64748b 7px,
+            #64748b 11px);
+    opacity: 0.6;
+    transform-origin: right center;
+    transform: translateY(-50%) rotate(-44deg);
+}
+
+/* ブロックが破壊されたときの破片 */
+.illustration-ball::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: -7px;
+    width: 6px;
+    height: 6px;
+    background-color: #60a5fa;
+    transform: rotate(30deg);
+    box-shadow:
+        26px -3px 0px #60a5fa,
+        41px 7px 0px #60a5fa,
+        24px 27px 0px #60a5fa;
 }
 
 .illustration-paddle {
+    position: absolute; /* パドルの位置を絶対的に指定できるようにする */
+    bottom: 0;
+    left: 35%;
     width: 80px;
     height: 8px;
-    margin: 0 auto;
     background-color: #e2e8f0;
     border-radius: 2px;
+    transform: translateX(-50%);
 }
 
 .home-title {
     margin: 0 0 32px;
-    font-size: 36px;
+    font-size: clamp(24px, 8vw, 36px);
 }
 
 .home-actions {
