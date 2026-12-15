@@ -173,6 +173,140 @@ const audioContext = new AudioContext();
 // BGMの繰り返し再生を管理する
 let bgmTimer = null;
 
+// BGMの現在の周回の基準開始時刻
+let bgmStartTime = 0;
+
+// BGMの一時停止時の再生位置
+let bgmPlaybackPosition = 0;
+
+// BGM用のOscillatorを管理する配列
+const bgmOscillators = [];
+
+// 音名と周波数の対応表
+const noteFrequencies = {
+    C4: 262,
+    D4: 294,
+    E4: 330,
+    F4: 349,
+    G4: 392,
+    "G#4": 415,
+    A4: 440,
+    B4: 494,
+    C5: 523,
+    D5: 587,
+    "D#5": 622,
+    E5: 659,
+};
+
+// BGMの基本となる時間（秒）
+const bgmBaseInterval = 0.18;
+const bgmBaseDuration = 0.15;
+
+// エリーゼのために（冒頭部分）
+// [音名, 音の長さの倍率]
+const bgmPhraseA = [
+    // ミ・レ♯・ミ・レ♯・ミ・シ・レ・ド・ラ
+    ["E5", 1],
+    ["D#5", 1],
+    ["E5", 1],
+    ["D#5", 1],
+    ["E5", 1],
+    ["B4", 1],
+    ["D5", 1],
+    ["C5", 1],
+    ["A4", 3],
+
+    // ド・ミ・ラ・シ
+    ["C4", 1],
+    ["E4", 1],
+    ["A4", 1],
+    ["B4", 3],
+
+    // ミ・ソ♯・シ・ド
+    ["E4", 1],
+    ["G#4", 1],
+    ["B4", 1],
+    ["C5", 3],
+];
+
+// エリーゼのために（冒頭に続く部分）
+const bgmPhraseB = [
+    // ミ・ミ・レ♯・ミ・レ♯・ミ・シ・レ・ド・ラ
+    ["E4", 1],
+    ["E5", 1],
+    ["D#5", 1],
+    ["E5", 1],
+    ["D#5", 1],
+    ["E5", 1],
+    ["B4", 1],
+    ["D5", 1],
+    ["C5", 1],
+    ["A4", 3],
+
+    // ド・ミ・ラ・シ
+    ["C4", 1],
+    ["E4", 1],
+    ["A4", 1],
+    ["B4", 3],
+
+    // ミ・ド・シ・ラ
+    ["E4", 1],
+    ["C5", 1],
+    ["B4", 1],
+    ["A4", 4],
+];
+
+// エリーゼのために（中間部分）
+const bgmPhraseC = [
+    // ド・レ・ミ
+    ["C5", 1],
+    ["D5", 1],
+    ["E5", 3],
+
+    // ソ・シ・ド・レ
+    ["G4", 1],
+    ["B4", 1],
+    ["C5", 1],
+    ["D5", 3],
+
+    // ファ・ラ・シ・ド
+    ["F4", 1],
+    ["A4", 1],
+    ["B4", 1],
+    ["C5", 3],
+
+    // ミ・ソ・ラ・シ
+    ["E4", 1],
+    ["G4", 1],
+    ["A4", 1],
+    ["B4", 3],
+
+    // 冒頭のメロディへ戻る部分
+    ["E4", 1],
+    ["E5", 1],
+    ["E4", 1],
+    ["E5", 1],
+    ["E4", 1],
+    ["E5", 1],
+    ["E4", 1],
+    ["E5", 1],
+    ["D#5", 1],
+];
+
+// 各フレーズを組み合わせてBGM全体を構成する
+const bgmMelody = [
+    ...bgmPhraseA,
+    ...bgmPhraseB,
+
+    ...bgmPhraseA,
+    ...bgmPhraseB,
+
+    ...bgmPhraseC,
+
+    ...bgmPhraseA,
+    ...bgmPhraseB,
+];
+
 // パドルを描画する
 function drawPaddle() {
     ctx.fillStyle = "#e2e8f0";
@@ -321,41 +455,118 @@ function playBgmNote(frequency, duration, startTime) {
     oscillator.connect(gainNode);
     gainNode.connect(audioContext.destination);
 
+    // BGM用のOscillatorを配列に追加
+    bgmOscillators.push(oscillator);
+
+    // 再生終了後に配列から削除する
+    oscillator.onended = function () {
+        const index = bgmOscillators.indexOf(oscillator);
+
+        if (index !== -1) {
+            bgmOscillators.splice(index, 1);
+        }
+
+        oscillator.disconnect();
+        gainNode.disconnect();
+    };
+
     oscillator.start(startTime);
     oscillator.stop(startTime + duration);
 }
 
-// 短いBGMメロディーを再生する
-function playBgmMelody() {
-    const startTime = audioContext.currentTime;
+// 指定した再生位置からBGMのメロディを再生する
+function playBgmMelody(position = 0) {
+    const currentTime = audioContext.currentTime;
+    let noteStartTime = 0;
 
-    playBgmNote(262, 0.2, startTime);
-    playBgmNote(294, 0.2, startTime + 0.25);
-    playBgmNote(330, 0.2, startTime + 0.5);
-    playBgmNote(392, 0.2, startTime + 0.75);
+    for (const [noteName, length] of bgmMelody) {
+        const frequency = noteFrequencies[noteName];
+        const duration = bgmBaseDuration * length;
+        const noteEndTime = noteStartTime + duration;
+
+        // 再生位置より後に終了する音だけを再生する
+        if (noteEndTime > position) {
+            const offset = Math.max(0, position - noteStartTime);
+            const startTime = currentTime + Math.max(0, noteStartTime - position);
+
+            playBgmNote(frequency, duration - offset, startTime);
+        }
+
+        noteStartTime += bgmBaseInterval * length;
+    }
 }
 
-// BGMを繰り返し再生する
+// BGMの1周分の長さを秒単位で計算する
+function getBgmDuration() {
+    let totalDuration = 0;
+
+    for (const [, length] of bgmMelody) {
+        totalDuration += bgmBaseInterval * length;
+    }
+
+    return totalDuration;
+}
+
+// BGMを指定位置から再生する
 function startBgm() {
-    if (bgmTimer !== null) { // タイマーが重複して作られるのを防ぐ処理
-        return; // すでにBGMが再生中なら何もしない
+    if (bgmTimer !== null) {
+        return;
     }
 
-    playBgmMelody();
+    const bgmDuration = getBgmDuration();
 
-    bgmTimer = setInterval(function () {
-        playBgmMelody();
-    }, 1000); // 1秒ごとにBGMを繰り返す
+    // 現在の周回の基準開始時刻を設定
+    bgmStartTime = audioContext.currentTime - bgmPlaybackPosition;
+
+    // 記録された再生位置からメロディを再生
+    playBgmMelody(bgmPlaybackPosition);
+
+    // 現在の周回の残り時間を計算
+    const remainingTime = bgmDuration - bgmPlaybackPosition;
+
+    // 曲が終了したら冒頭から再生する
+    bgmTimer = setTimeout(function () {
+        bgmTimer = null;
+        bgmPlaybackPosition = 0;
+        startBgm();
+    }, remainingTime * 1000);
 }
 
-// BGMの繰り返し再生を停止する
+// BGMのタイマーと再生中・再生予約中の音を解除する
+function clearBgmPlayback() {
+    if (bgmTimer !== null) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+    }
+
+    for (const oscillator of bgmOscillators) {
+        oscillator.stop();
+    }
+
+    bgmOscillators.length = 0;
+}
+
+// BGMの再生位置を記録して一時停止する
+function pauseBgm() {
+    if (bgmTimer === null) {
+        return;
+    }
+
+    const elapsedTime = audioContext.currentTime - bgmStartTime;
+
+    // 現在の曲の長さで割った余りを求めることで、曲の中での再生位置を取得する
+    bgmPlaybackPosition = elapsedTime % getBgmDuration();
+
+    clearBgmPlayback();
+}
+
+// BGMを停止して再生位置を初期化する
 function stopBgm() {
-    if (bgmTimer !== null) { // タイマーが設定されているか確認
-        clearInterval(bgmTimer);
-        bgmTimer = null; // タイマーがない状態に戻す
-    }
-}
+    clearBgmPlayback();
 
+    bgmStartTime = 0;
+    bgmPlaybackPosition = 0;
+}
 
 // 音声出力を事前に準備する
 function prepareAudio() {
@@ -460,9 +671,9 @@ document.addEventListener("keydown", function (event) {
         if (isStarted && !isGameOver && !isGameClear) {
             isPaused = !isPaused;
             if (isPaused) {
-                stopBgm(); // 一時停止時にBGMを停止
+                pauseBgm(); // 再生位置を保持して一時停止
             } else {
-                startBgm(); // 再開時にBGMを再生
+                startBgm(); // 続きからBGMを再生
             }
         }
     }
@@ -758,7 +969,6 @@ function draw() {
 
     // ゲームオーバーになった場合
     if (isGameOver) {
-        stopBgm();
         drawGameOver();
         isDrawing = false; // 描画が終了したことを示すフラグを下ろす
         return; // ゲームオーバー時はこれ以上描画を続けない
@@ -773,7 +983,6 @@ function draw() {
         drawBall();
         drawBricks();
 
-        stopBgm();
         drawGameClear();
         isDrawing = false; // 描画が終了したことを示すフラグを下ろす
         return; // ゲームクリア時はこれ以上描画を続けない
