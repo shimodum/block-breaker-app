@@ -11,7 +11,7 @@
 ![プレイ中のゲーム画面。60点、残りライフ3](docs/images/game.png)
 
 <details>
-<summary>ホーム・ゲームオーバー・ランキングを見る</summary>
+<summary><strong>ホーム・ゲームオーバー・ランキング</strong>（クリックで表示）</summary>
 
 ### ホーム
 
@@ -72,7 +72,7 @@ flowchart LR
 得点はブラウザで計算します。サーバー側では点数と終了結果の整合性を確認しますが、プレイ内容を再現しての検証は行いません。
 
 <details>
-<summary>ER図（主要テーブル・抜粋）</summary>
+<summary><strong>ER図</strong>（クリックで表示）</summary>
 
 ```mermaid
 erDiagram
@@ -96,7 +96,7 @@ erDiagram
 </details>
 
 <details>
-<summary>ディレクトリ構成（主要な処理）</summary>
+<summary><strong>ディレクトリ構成</strong>（クリックで表示）</summary>
 
 ```text
 block-breaker-app/
